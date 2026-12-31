@@ -12,6 +12,7 @@ Extracted as a standalone package so **[CheckMate](https://github.com/venkatasai
   3. **Optional `pytesseract + Pillow`** fallback when installed
 - **Multi-pass geometric row verifier** (`shared_ocr/layout.py`): estimates page skew angle, de-rotates word bounding boxes, attaches tiny punctuation, supports 2-column reading order, and flags borderline words.
 - **Configurable anomaly flagging**: combines OCR engine confidence, mixed digit/letter detection, repeated-character/symbol checks, `rn → m` heuristics, and canonical glyph-skeleton + `difflib` matching against an editable `lexicon.json`.
+- **RAG-ready overlapping chunking** (`shared_ocr/chunking.py`): splits OCR output into boundary-aware overlapping chunks with character span offsets (`index`, `start_char`, `end_char`, `text`) for downstream embedding and citation pipelines.
 
 ## Installation
 
@@ -30,7 +31,15 @@ ocr = OcrPipeline(confidence_threshold=0.72)
 tokens = ocr.tokenize_and_flag("Normaiization reduces databa5e redundancy [unclear].")
 summary = ocr.summarize(tokens)
 print(summary.to_dict())
+
+# Optional: chunk verified OCR text for embeddings / RAG ingestion
+from shared_ocr import chunk_text
+chunks = chunk_text("Long transcribed document text...", chunk_chars=800, overlap_chars=120)
 ```
+
+## GenAI Roadmap (Planned)
+- **PDF page ingestion adapter** — Pair page-level extraction with `chunk_text()` metadata for page-cited RAG answers.
+- **Optional embedding example** — Demonstrate vector indexing over OCR chunks (e.g., ChromaDB / FAISS) in a separate optional extra so the core stays zero-dependency.
 
 ## Tests & Benchmark
 
